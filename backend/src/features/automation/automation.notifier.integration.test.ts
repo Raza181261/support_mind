@@ -33,12 +33,17 @@ afterAll(async () => {
 async function seedTicket() {
   const tenantId = (await pool.query(`INSERT INTO tenants (name) VALUES ('Acme') RETURNING id`)).rows[0].id as string;
   const conversationId = (await pool.query(`INSERT INTO conversations (tenant_id) VALUES ($1) RETURNING id`, [tenantId])).rows[0].id as string;
-  const ticketId = (await pool.query(
+  const ticket = await pool.query(
     `INSERT INTO tickets (tenant_id, conversation_id, reason, priority, summary)
-     VALUES ($1, $2, 'no_knowledge', 'high', 'Asks about the weather') RETURNING id`,
+     VALUES ($1, $2, 'no_knowledge', 'high', 'Asks about the weather') RETURNING id, created_at`,
     [tenantId, conversationId]
-  )).rows[0].id as string;
-  return { tenantId, conversationId, ticketId };
+  );
+  return {
+    tenantId,
+    conversationId,
+    ticketId: ticket.rows[0].id as string,
+    ticketCreatedAt: ticket.rows[0].created_at as Date,
+  };
 }
 
 describe('n8n delivery (integration)', () => {
@@ -79,10 +84,11 @@ describe('n8n delivery (integration)', () => {
   });
 
   it('sends one daily summary per active company, and only once per day', async () => {
-    const { tenantId } = await seedTicket();
+    const { tenantId, ticketCreatedAt } = await seedTicket();
+    const now = new Date(ticketCreatedAt.getTime() + 1000);
 
-    expect(await runDailySummaryIfDue()).toBe('sent');
-    expect(await runDailySummaryIfDue()).toBe('already-done');
+    expect(await runDailySummaryIfDue(now)).toBe('sent');
+    expect(await runDailySummaryIfDue(now)).toBe('already-done');
 
     expect(n8n.received).toHaveLength(1);
     expect(n8n.received[0]).toMatchObject({
