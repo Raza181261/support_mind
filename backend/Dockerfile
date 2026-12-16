@@ -16,6 +16,7 @@ RUN npm ci --omit=dev
 # --- 3. The image we run ---
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production
+LABEL org.opencontainers.image.source="https://github.com/Raza181261/support_mind"
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
