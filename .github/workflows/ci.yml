@@ -49,7 +49,7 @@
 #       run:
 #         working-directory: backend
 #     steps:
-#       - uses: actions/checkout@v6
+#       - uses: actions/checkout@v7
 #       - uses: actions/setup-node@v4
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
@@ -72,7 +72,7 @@
 #       run:
 #         working-directory: frontend
 #     steps:
-#       - uses: actions/checkout@v6
+#       - uses: actions/checkout@v7
 #       - uses: actions/setup-node@v4
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
@@ -115,7 +115,7 @@
 #           --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"
 #           --health-interval 10s --health-timeout 10s --health-retries 20 --health-start-period 20s
 #     steps:
-#       - uses: actions/checkout@v6
+#       - uses: actions/checkout@v7
 #       - uses: actions/setup-node@v4
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
@@ -157,7 +157,7 @@
 #       contents: read
 #       packages: write
 #     steps:
-#       - uses: actions/checkout@v6
+#       - uses: actions/checkout@v7
 #       - name: Secrets for a throw-away stack
 #         run: |
 #           {
@@ -277,7 +277,7 @@ jobs:
         working-directory: backend
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -308,7 +308,7 @@ jobs:
         working-directory: frontend
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -360,7 +360,7 @@ jobs:
           --health-interval 10s --health-timeout 10s --health-retries 20 --health-start-period 20s
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -407,7 +407,7 @@ jobs:
     timeout-minutes: 35
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Secrets for a throw-away stack
         run: |
