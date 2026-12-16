@@ -17,7 +17,7 @@ export default defineConfig({
     {
       command: "npm run dev:e2e",
       cwd: "../backend",
-      url: `${BACKEND}/api/health`,
+      url: `${BACKEND}/api/health/ready`,
       reuseExistingServer: false, // never accidentally talk to a server that uses your dev data
       timeout: 60_000,
       

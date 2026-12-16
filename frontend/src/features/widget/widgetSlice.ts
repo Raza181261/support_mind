@@ -216,7 +216,15 @@ const slice = createSlice({
       })
       .addCase(catchUpGuest.fulfilled, (state, action) => {
         if (action.payload.conversationId !== state.conversationId) return;
-        state.messages = action.payload.messages;
+        const messages = new Map(
+          state.messages.map((message) => [message.id, message]),
+        );
+        for (const message of action.payload.messages)
+          messages.set(message.id, message);
+        state.messages = [...messages.values()].sort(
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+        );
         state.closed = action.payload.status === "closed";
       });
   },

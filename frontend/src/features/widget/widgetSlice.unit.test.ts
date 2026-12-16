@@ -4,6 +4,7 @@ import reducer, {
   conversationStarted,
   conversationUpdated,
   messageReceived,
+  catchUpGuest,
   restoreGuest,
   sessionExpired,
   assistantWorkingChanged,
@@ -49,6 +50,21 @@ describe("widget reducer (unit)", () => {
     );
 
     expect(state.messages.map((m) => m.id)).toEqual(["m1"]);
+  });
+
+  it("keeps a realtime message received while history is catching up", () => {
+    const customerMessage = message("m1", "c1", "customer", "hello");
+    const aiMessage = message("m2", "c1", "ai", "Here is an answer");
+    const state = reducer(
+      stateWith({ conversationId: "c1", messages: [customerMessage, aiMessage] }),
+      catchUpGuest.fulfilled(
+        { conversationId: "c1", messages: [customerMessage], status: "open" },
+        "request-id",
+        "c1",
+      ),
+    );
+
+    expect(state.messages.map((item) => item.id)).toEqual(["m1", "m2"]);
   });
 
   it("marks the conversation closed when support closes it", () => {

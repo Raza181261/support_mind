@@ -4,9 +4,14 @@ import { processSource } from './ingestion.service';
 import { parseIngestionMessage } from './knowledge.queue';
 
 const JOIN_TIMEOUT_MS = 30_000;
+let ready = false;
 const log = (...args: unknown[]) => {
   if (env.nodeEnv !== 'test') console.log('[ingestion]', ...args);
 };
+
+export function isIngestionWorkerReady(): boolean {
+  return ready;
+}
 
 // Resolves once the consumer has really joined its group, so nothing is missed afterwards
 export async function startIngestionWorker(): Promise<{ stop: () => Promise<void> }> {
@@ -42,12 +47,19 @@ export async function startIngestionWorker(): Promise<{ stop: () => Promise<void
       },
     });
     await joined;
+    ready = true;
   } catch (error) {
+    ready = false;
     await consumer.disconnect().catch(() => undefined);
     throw error;
   }
 
-  return { stop: () => consumer.disconnect() };
+  return {
+    stop: async () => {
+      ready = false;
+      await consumer.disconnect();
+    },
+  };
 }
 
 // Used by the API server: keeps trying every 10s until Kafka is reachable,
