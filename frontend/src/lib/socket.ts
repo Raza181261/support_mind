@@ -25,20 +25,36 @@ export function closeSocket() {
 export function joinConversation(conversationId: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const current = getSocket();
-    if (!current.connected) return resolve();
+    if (!current.connected) {
+      const timer = setTimeout(() => {
+        current.off("connect", onConnect);
+        reject(new Error("Could not connect to the chat server"));
+      }, 5000);
+      const onConnect = () => {
+        clearTimeout(timer);
+        current.off("connect", onConnect);
+        join();
+      };
+      current.once("connect", onConnect);
+      return;
+    }
 
-    current
-      .timeout(3000)
-      .emit(
-        "conversation:join",
-        { conversationId },
-        (error: Error | null, response?: { ok: boolean; error?: string }) => {
-          if (error) return reject(error);
-          if (!response?.ok)
-            return reject(new Error(response?.error ?? "Could not join"));
-          resolve();
-        },
-      );
+    join();
+
+    function join() {
+      current
+        .timeout(3000)
+        .emit(
+          "conversation:join",
+          { conversationId },
+          (error: Error | null, response?: { ok: boolean; error?: string }) => {
+            if (error) return reject(error);
+            if (!response?.ok)
+              return reject(new Error(response?.error ?? "Could not join"));
+            resolve();
+          },
+        );
+    }
   });
 }
 

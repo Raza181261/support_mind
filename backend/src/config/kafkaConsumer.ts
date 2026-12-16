@@ -7,6 +7,15 @@ type MessageHandler = (message: {
 }) => Promise<void>;
 
 const JOIN_TIMEOUT_MS = 30_000;
+const readyConsumers = new Set<string>();
+
+function consumerKey(groupId: string, topic: string): string {
+  return `${groupId}:${topic}`;
+}
+
+export function isConsumerReady(groupId: string, topic: string): boolean {
+  return readyConsumers.has(consumerKey(groupId, topic));
+}
 
 // Resolves once the consumer has really joined its group, so nothing is missed afterwards
 export async function startConsumer(options: {
@@ -20,6 +29,7 @@ export async function startConsumer(options: {
     groupId: options.groupId,
     sessionTimeout: options.sessionTimeoutMs ?? 90_000,
   });
+  const key = consumerKey(options.groupId, options.topic);
 
   try {
     await consumer.connect();
@@ -32,6 +42,7 @@ export async function startConsumer(options: {
       );
       const remove = consumer.on(consumer.events.GROUP_JOIN, () => {
         clearTimeout(timer);
+        readyConsumers.add(key);
         remove();
         resolve();
       });
@@ -44,11 +55,17 @@ export async function startConsumer(options: {
     });
     await joined;
   } catch (error) {
+    readyConsumers.delete(key);
     await consumer.disconnect().catch(() => undefined);
     throw error;
   }
 
-  return { stop: () => consumer.disconnect() };
+  return {
+    stop: async () => {
+      readyConsumers.delete(key);
+      await consumer.disconnect();
+    },
+  };
 }
 
 // Keeps trying every 10 seconds until Kafka is reachable, so the API can start before Kafka
