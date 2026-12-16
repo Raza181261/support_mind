@@ -105,4 +105,16 @@ describe("guest realtime events (unit)", () => {
     vi.advanceTimersByTime(1);
     expect(dispatch).toHaveBeenLastCalledWith(assistantWorkingChanged(false));
   });
+
+  it("catches up on messages when the assistant finishes", () => {
+    const { socket, dispatch } = setup("c1");
+
+    socket.trigger("assistant:working", {
+      conversationId: "c1",
+      working: false,
+    });
+
+    expect(dispatch).toHaveBeenCalledWith(assistantWorkingChanged(false));
+    expect(thunkCalls(dispatch)).toBe(1);
+  });
 });

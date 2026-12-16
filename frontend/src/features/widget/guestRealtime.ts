@@ -47,7 +47,15 @@ export function registerGuestRealtime(
     "assistant:working": (payload: {
       conversationId: string;
       working: boolean;
-    }) => assistant.update(payload.conversationId, payload.working),
+    }) => {
+      assistant.update(payload.conversationId, payload.working);
+      if (
+        !payload.working &&
+        payload.conversationId === getConversationId()
+      ) {
+        void dispatch(catchUpGuest(payload.conversationId));
+      }
+    },
     // Guests have no refresh token: when the 24h token ends, the chat starts fresh
     "auth:expired": () => onExpired(),
     connect_error: (error: Error) => {

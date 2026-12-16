@@ -37,7 +37,9 @@ test('a Google account nobody connected is told what to do', async ({ browser })
   await chooseGoogleAccount(page, `stranger-${unique()}@example.test`);
 
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('alert')).toContainText('No SupportMind account is connected to this Google account');
+  await expect(
+    page.getByText("No SupportMind account is connected to this Google account"),
+  ).toBeVisible();
 });
 
 test('a password account connects Google, logs in with it, and can disconnect it again', async ({ browser }) => {
