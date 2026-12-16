@@ -1,5 +1,5 @@
 # --- 1. Install everything and compile the TypeScript ---
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -8,13 +8,13 @@ COPY src ./src
 RUN npm run build
 
 # --- 2. Production dependencies only ---
-FROM node:22-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # --- 3. The image we run ---
-FROM node:22-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 ENV NODE_ENV=production
 LABEL org.opencontainers.image.source="https://github.com/Raza181261/support_mind"
 WORKDIR /app
