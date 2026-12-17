@@ -10,11 +10,25 @@ import { runAutomationWorker } from './features/automation/automation.worker';
 import { startDailySummaryScheduler } from './features/automation/daily.summary';
 import { runIngestionWorker } from './features/knowledge/ingestion.worker';
 import { registerBroadcasts } from './realtime/socket.broadcast';
+import { startHealthServer } from './workerHealth';
 
 // The workers have no browser connections of their own. Everything they announce (a new AI message,
 // a new ticket) goes through Redis to the API servers, which hold the sockets.
 const wants = (type: string) => env.workerTypes.includes(type);
 const stops: Array<() => unknown> = [registerBroadcasts(new Emitter(redis))];
+
+// Kubernetes asks the worker "alive?" and "ready?" on this port (off unless WORKER_HEALTH_PORT is set)
+if (env.workerHealthPort > 0) {
+  const health = startHealthServer({
+    port: env.workerHealthPort,
+    ready: async () => {
+      await pool.query('SELECT 1');
+      await redis.ping();
+    },
+  });
+  stops.push(() => health.close());
+}
+
 
 if (wants('ingestion') && env.ingestionWorkerEnabled) {
   const worker = runIngestionWorker();

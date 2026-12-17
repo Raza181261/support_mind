@@ -91,4 +91,15 @@ describe("LoginForm (integration)", () => {
     finish();
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/dashboard"));
   });
+
+  it("explains how to get help when password reset is unavailable", async () => {
+    const user = userEvent.setup();
+    renderWithStore(<LoginForm />);
+
+    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Password resets aren’t set up yet. Please contact your company administrator for help.",
+    );
+  });
 });

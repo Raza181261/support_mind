@@ -1,0 +1,12 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: supportmind
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30000   # Traefik HTTP
+        hostPort: 8080
+        protocol: TCP
+      - containerPort: 30001   # Traefik HTTPS (optional step at the end)
+        hostPort: 8443
+        protocol: TCP

@@ -88,6 +88,8 @@ describe('CustomerChat (integration)', () => {
 
     expect(await within(log).findByText('Hello')).toBeInTheDocument();
     expect(within(log).getByText('Hi, how can I help?')).toBeInTheDocument();
+    expect(within(log).getByText('You')).toBeInTheDocument();
+    expect(within(log).getByText('Support')).toBeInTheDocument();
     expect(sentWith).toBe(`Bearer ${localStorage.getItem(STORAGE_KEY)}`);
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument();
     expect(requestsOf(fetchMock)).toEqual(['GET /api/conversations', 'GET /api/conversations/c1/messages']);

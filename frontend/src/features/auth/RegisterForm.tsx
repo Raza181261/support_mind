@@ -42,47 +42,216 @@ export function RegisterForm() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Create your company</h1>
-      <form onSubmit={onSubmit} className="space-y-4">
-        <Field id="company" label="Company name" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
-        <Field id="email" label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field id="password" label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <p className="text-xs text-slate-500">At least 8 characters.</p>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          Create account
-        </button>
-      </form>
+    <main className="grid min-h-screen bg-slate-50 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
+      <section className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8 lg:px-12">
+        <div className="w-full max-w-md">
+          <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-teal-100 bg-white px-3 py-2 shadow-sm">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-teal-600 text-white">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="size-5"
+              >
+                <path
+                  d="M5 17.5 9.2 6.8a1 1 0 0 1 1.86 0l4.22 10.7M7.1 13h7.1M16.5 8.5h2.25A2.25 2.25 0 0 1 21 10.75v4.5a2.25 2.25 0 0 1-2.25 2.25H16.5"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                />
+              </svg>
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-slate-800">
+              SupportMind
+            </span>
+          </div>
 
-      {googleEnabled && (
-        <div className="space-y-2">
-          <p className="text-center text-xs text-slate-500">or use your Google account (no password needed)</p>
-          <GoogleButton
-            path="/api/auth/google/start"
-            body={{ intent: 'register', companyName: companyName.trim() }}
-            label="Sign up with Google"
-            disabled={companyName.trim().length < 2}
-            onError={setError}
-          />
-          <p className="text-xs text-slate-500">Enter your company name above first.</p>
+          <div className="mb-7">
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-950">
+              Create your company
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Set up your AI support workspace for customer chats, tickets, and
+              knowledge-powered workflows.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_12px_40px_-20px_rgba(15,23,42,0.22)] sm:p-8">
+            <form onSubmit={onSubmit} className="space-y-5">
+              <Field
+                id="company"
+                label="Company name"
+                required
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+              />
+              <Field
+                id="email"
+                label="Email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <div>
+                <Field
+                  id="password"
+                  label="Password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <p className="mt-2 text-xs text-slate-500">
+                  At least 8 characters.
+                </p>
+              </div>
+              {error && (
+                <p role="alert" className="text-sm text-red-600">
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="h-12 w-full cursor-pointer rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:bg-teal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Create account
+              </button>
+            </form>
+
+            {googleEnabled && (
+              <>
+                <p className="my-6 text-center text-xs font-medium text-slate-500">
+                  or use your Google account (no password needed)
+                </p>
+                <GoogleButton
+                  path="/api/auth/google/start"
+                  body={{ intent: 'register', companyName: companyName.trim() }}
+                  label="Sign up with Google"
+                  disabled={companyName.trim().length < 2}
+                  onError={setError}
+                />
+                <p className="mt-2 text-xs text-slate-500">
+                  Enter your company name above first.
+                </p>
+              </>
+            )}
+
+            <p className="mt-6 text-center text-sm text-slate-600">
+              Already registered?{' '}
+              <a
+                href="/login"
+                className="cursor-pointer font-semibold text-teal-700 underline decoration-teal-300 underline-offset-4 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+              >
+                Log in
+              </a>
+            </p>
+          </div>
         </div>
-      )}
+      </section>
 
-      <p className="text-sm text-slate-600">
-        Already registered?{' '}
-        <a href="/login" className="text-indigo-600 underline">
-          Log in
-        </a>
-      </p>
+      <aside className="relative hidden min-h-screen overflow-hidden bg-slate-950 px-12 py-16 text-white lg:flex lg:items-center xl:px-20">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(13,148,136,0.32),transparent_48%),radial-gradient(ellipse_at_bottom_left,rgba(30,64,175,0.24),transparent_46%)]"
+        />
+        <div className="relative mx-auto w-full max-w-xl">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-teal-200">
+            <span className="size-1.5 rounded-full bg-teal-300" />
+            Customer support, reimagined
+          </p>
+          <h2 className="max-w-lg text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
+            Give every customer a faster, more thoughtful answer.
+          </h2>
+          <p className="mt-5 max-w-lg text-base leading-7 text-slate-300">
+            Bring your AI, knowledge, and support team together in one calm,
+            connected workspace.
+          </p>
+
+          <div className="mt-10 space-y-4">
+            <div className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-300/10 text-teal-200">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="size-5"
+                >
+                  <path
+                    d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.7"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Instant AI responses
+                </h3>
+                <p className="mt-1 text-sm leading-5 text-slate-300">
+                  Resolve common questions around the clock, with less waiting.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-300/10 text-teal-200">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="size-5"
+                >
+                  <path
+                    d="M5 4.75A1.75 1.75 0 0 1 6.75 3h10.5A1.75 1.75 0 0 1 19 4.75v14.5A1.75 1.75 0 0 1 17.25 21H6.75A1.75 1.75 0 0 1 5 19.25V4.75ZM8 7h8M8 11h8M8 15h5"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.7"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Grounded in your knowledge
+                </h3>
+                <p className="mt-1 text-sm leading-5 text-slate-300">
+                  Give answers context from your trusted help content.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-300/10 text-teal-200">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="size-5"
+                >
+                  <path
+                    d="M8 10h8M8 14h4m-7 6 2.2-3.3A8 8 0 1 1 12 20H5Z"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.7"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Smooth human handoff
+                </h3>
+                <p className="mt-1 text-sm leading-5 text-slate-300">
+                  Bring a teammate into the conversation whenever it matters.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
     </main>
   );
 }

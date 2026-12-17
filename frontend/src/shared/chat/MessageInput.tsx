@@ -90,14 +90,14 @@ export function MessageInput({
         event.preventDefault();
         void submit();
       }}
-      className="border-t border-slate-200 p-3"
+      className="border-t border-slate-200 bg-white p-3 sm:p-4"
     >
       {error && (
         <p role="alert" className="mb-2 text-sm text-red-600">
           {error}
         </p>
       )}
-      <div className="flex gap-2">
+      <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-sm transition focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-600/15">
         <textarea
           aria-label="Message"
           rows={2}
@@ -105,12 +105,12 @@ export function MessageInput({
           placeholder={placeholder}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          className="flex-1 resize-none rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          className="min-h-12 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
         />
         <button
           type="submit"
           disabled={sending || !value.trim()}
-          className="self-end rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="h-11 cursor-pointer self-end rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-900 active:bg-teal-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Send
         </button>

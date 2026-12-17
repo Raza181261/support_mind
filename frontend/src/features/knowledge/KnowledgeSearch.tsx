@@ -32,13 +32,43 @@ export function KnowledgeSearch() {
   }
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
-      <h2 className="font-semibold">Test your knowledge base</h2>
-      <p className="mb-3 text-sm text-slate-600">
-        Ask a question the way a customer would. You will see the passages the AI can use to answer it.
-      </p>
-      <form onSubmit={onSubmit} className="flex gap-2">
-        <div className="flex-1">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-5 flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="size-5"
+          >
+            <circle
+              cx="10.75"
+              cy="10.75"
+              r="6.25"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            />
+            <path
+              d="m15.5 15.5 4 4M8.25 10.75h5M10.75 8.25v5"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="1.7"
+            />
+          </svg>
+        </span>
+        <div>
+          <h2 className="font-semibold tracking-tight text-slate-900">
+            Test your knowledge base
+          </h2>
+          <p className="mt-1 text-sm leading-5 text-slate-600">
+            Ask a question the way a customer would. You will see the passages
+            the AI can use to answer it.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
+        <div className="min-w-0 flex-1">
           <label htmlFor="kb-question" className="sr-only">
             Ask a question
           </label>
@@ -47,35 +77,49 @@ export function KnowledgeSearch() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="How long do I have to return an item?"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />
         </div>
         <button
           type="submit"
           disabled={searching || !query.trim()}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="h-12 cursor-pointer rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-900 active:bg-teal-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:shrink-0"
         >
           Search
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+        >
           {error}
         </p>
       )}
       {results && results.length === 0 && (
-        <p className="mt-3 text-sm text-slate-500">No matching passages found.</p>
+        <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+          No matching passages found.
+        </p>
       )}
       {results && results.length > 0 && (
-        <ol data-testid="search-results" className="mt-3 space-y-3">
+        <ol data-testid="search-results" className="mt-5 space-y-3">
           {results.map((result) => (
-            <li key={result.chunkId} className="rounded-md bg-slate-50 p-3">
-              <p className="mb-1 flex justify-between text-xs text-slate-500">
-                <span>{result.title}</span>
-                <span>match {result.score.toFixed(2)}</span>
+            <li
+              key={result.chunkId}
+              className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+            >
+              <p className="mb-2 flex justify-between gap-3 text-xs text-slate-500">
+                <span className="truncate font-semibold text-slate-700">
+                  {result.title}
+                </span>
+                <span className="shrink-0">
+                  match {result.score.toFixed(2)}
+                </span>
               </p>
-              <p className="whitespace-pre-wrap text-sm">{result.content}</p>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-slate-800">
+                {result.content}
+              </p>
             </li>
           ))}
         </ol>

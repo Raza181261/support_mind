@@ -16,7 +16,7 @@ export function ConversationsView() {
   }, [dispatch]);
 
   return (
-    <div className="grid h-[calc(100vh-3.5rem)] grid-cols-[20rem_1fr]">
+    <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-1 grid-rows-[minmax(13rem,0.38fr)_minmax(19rem,0.62fr)] md:grid-cols-[20rem_minmax(0,1fr)] md:grid-rows-1 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <Inbox />
       <ChatPanel />
     </div>

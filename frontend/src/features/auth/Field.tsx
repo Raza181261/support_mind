@@ -16,7 +16,7 @@ export function Field({ id, label, ...inputProps }: Props) {
       </label>
       <input
         id={id}
-        className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
         {...inputProps}
       />
     </div>

@@ -141,5 +141,8 @@ export const env = {
     .map((type) => type.trim())
     .filter(Boolean),
 
+
+    workerHealthPort: numberFrom('WORKER_HEALTH_PORT', 0), // 0 = no health server (development)
+
   maxUploadBytes: 10 * 1024 * 1024,
 };
