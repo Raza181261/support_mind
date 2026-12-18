@@ -83,10 +83,11 @@ test('the session survives a page reload, and logging out ends it', async ({ pag
 
   await page.reload();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await expect(page.getByRole('menu').getByText(email)).toBeVisible();
   await expect(page.getByText('Live', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   await page.goto(`${APP}/dashboard`);

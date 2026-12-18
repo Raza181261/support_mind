@@ -19,14 +19,16 @@ test('sign up with Google, log out, and log in with Google again', async ({ brow
   await page.getByRole('button', { name: 'Sign up with Google' }).click();
   await chooseGoogleAccount(page, email);
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await expect(page.getByRole('menu').getByText(email)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await chooseGoogleAccount(page, email);
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await expect(page.getByRole('menu').getByText(email)).toBeVisible();
 });
 
 test('a Google account nobody connected is told what to do', async ({ browser }) => {
@@ -56,11 +58,13 @@ test('a password account connects Google, logs in with it, and can disconnect it
   await expect(page.getByText('Google connected.')).toBeVisible();
   await expect(page.getByTestId('google-status')).toHaveText('Connected');
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await chooseGoogleAccount(page, googleEmail);
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText(accountEmail)).toBeVisible(); // the same account the password created
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await expect(page.getByRole('menu').getByText(accountEmail)).toBeVisible(); // the same account the password created
 
   await page.getByRole('link', { name: 'Account' }).click();
   await page.getByRole('button', { name: 'Disconnect Google' }).click();
