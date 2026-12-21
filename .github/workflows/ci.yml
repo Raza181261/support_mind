@@ -50,7 +50,7 @@
 #         working-directory: backend
 #     steps:
 #       - uses: actions/checkout@v6
-#       - uses: actions/setup-node@v4
+#       - uses: actions/setup-node@v7
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
 #           cache: npm
@@ -73,7 +73,7 @@
 #         working-directory: frontend
 #     steps:
 #       - uses: actions/checkout@v6
-#       - uses: actions/setup-node@v4
+#       - uses: actions/setup-node@v7
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
 #           cache: npm
@@ -116,7 +116,7 @@
 #           --health-interval 10s --health-timeout 10s --health-retries 20 --health-start-period 20s
 #     steps:
 #       - uses: actions/checkout@v6
-#       - uses: actions/setup-node@v4
+#       - uses: actions/setup-node@v7
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
 #           cache: npm
@@ -178,7 +178,7 @@
 #           docker compose ps -a
 #           docker compose logs --tail 150
 #           exit 1
-#       - uses: actions/setup-node@v4
+#       - uses: actions/setup-node@v7
 #         with:
 #           node-version: ${{ env.NODE_VERSION }}
 #           cache: npm
@@ -279,7 +279,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -310,7 +310,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -362,7 +362,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -434,7 +434,7 @@ jobs:
           docker compose logs --tail 150
           exit 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
