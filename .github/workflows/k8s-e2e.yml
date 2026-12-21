@@ -1,0 +1,58 @@
+name: Kubernetes end-to-end
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['k8s/**', 'docker-compose.yml', '.github/workflows/k8s-e2e.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k8s-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Secrets for a throw-away cluster
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)"
+          } > .env
+      - name: Build the images
+        run: docker compose build
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: supportmind
+          config: k8s/kind-config.yaml
+      - name: Load the images into the cluster
+        run: kind load docker-image supportmind-backend:local supportmind-web:local --name supportmind
+      - name: Install Traefik
+        run: |
+          helm repo add traefik https://traefik.github.io/charts
+          helm install traefik traefik/traefik -n traefik --create-namespace --wait \
+            --set service.type=NodePort --set ports.web.nodePort=30000 --set ports.websecure.nodePort=30001
+      - name: Deploy
+        run: LOCAL_IMAGES=1 ./k8s/deploy.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - name: Smoke test
+        working-directory: backend
+        run: npm run smoke
+      - name: What the cluster says (only when something failed)
+        if: failure()
+        run: |
+          kubectl -n supportmind get pods -o wide
+          kubectl -n supportmind describe pods | tail -n 120
+          kubectl -n supportmind logs -l app=api --tail=80 --all-containers || true
+          kubectl -n supportmind logs -l app=worker --tail=80 || true

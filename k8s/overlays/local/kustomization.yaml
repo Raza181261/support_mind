@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: supportmind-backend
+    newName: supportmind-backend
+    newTag: "local"
+  - name: supportmind-web
+    newName: supportmind-web
+    newTag: "local"

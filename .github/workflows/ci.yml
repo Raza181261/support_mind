@@ -490,3 +490,15 @@ jobs:
 
           push supportmind-backend:local supportmind-backend
           push supportmind-web:local supportmind-web
+
+    # ---- Kubernetes Manifests ----
+    k8s-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Render the manifests
+        run: kubectl kustomize k8s/overlays/local > rendered.yaml
+      - name: Check them against the Kubernetes schemas
+        run: |
+          docker run --rm -v "$PWD":/work ghcr.io/yannh/kubeconform:latest \
+            -strict -summary -kubernetes-version 1.31.0 /work/rendered.yaml
