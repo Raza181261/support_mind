@@ -36,10 +36,10 @@ jobs:
         run: |
           helm repo add traefik https://traefik.github.io/charts
           helm install traefik traefik/traefik -n traefik --create-namespace --wait \
-            --set service.type=NodePort --set ports.web.nodePort=30000 --set ports.websecure.nodePort=30001
+            --set service.spec.type=NodePort --set ports.web.nodePort=30000 --set ports.websecure.nodePort=30001
       - name: Deploy
         run: LOCAL_IMAGES=1 ./k8s/deploy.sh
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
