@@ -11,3 +11,33 @@ resources:
   - 41-worker.yaml
   - 42-web.yaml
   - 50-ingress.yaml
+
+# The order Argo CD deploys in (lowest number first). It waits until each step is healthy before starting the next.
+# Everything without a number (the apps and the ingress) is step 0, so it comes last.
+patches:
+  - target: { kind: Namespace, name: supportmind }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-4"
+  - target: { kind: ConfigMap, name: supportmind-config }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-3"
+  - target: { labelSelector: "tier=data" } # postgres, redis and kafka (their services and their stateful sets)
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-2"
+  - target: { kind: Job, name: migrate }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/hook: Sync
+          argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+          argocd.argoproj.io/sync-wave: "-1"

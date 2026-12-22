@@ -1,226 +1,3 @@
-# name: CI
-
-# on:
-#   push:
-#     branches: [main]
-#     tags: ['v*']
-#   pull_request:
-#   workflow_dispatch:
-
-# permissions:
-#   contents: read
-
-# # A newer push cancels the older run of the same branch
-# concurrency:
-#   group: ci-${{ github.ref }}
-#   cancel-in-progress: true
-
-# env:
-#   NODE_VERSION: '22'
-
-# jobs:
-#   backend:
-#     runs-on: ubuntu-latest
-#     timeout-minutes: 25
-#     services:
-#       postgres:
-#         image: pgvector/pgvector:pg16
-#         env:
-#           POSTGRES_USER: supportmind
-#           POSTGRES_PASSWORD: supportmind_dev
-#           POSTGRES_DB: supportmind_test
-#         ports: ['5432:5432']
-#         options: >-
-#           --health-cmd "pg_isready -U supportmind -d supportmind_test"
-#           --health-interval 5s --health-timeout 5s --health-retries 20
-#       redis:
-#         image: redis:7-alpine
-#         ports: ['6379:6379']
-#         options: >-
-#           --health-cmd "redis-cli ping"
-#           --health-interval 5s --health-timeout 3s --health-retries 20
-#       kafka:
-#         image: apache/kafka:4.3.1
-#         ports: ['9092:9092']
-#         options: >-
-#           --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"
-#           --health-interval 10s --health-timeout 10s --health-retries 20 --health-start-period 20s
-#     defaults:
-#       run:
-#         working-directory: backend
-#     steps:
-#       - uses: actions/checkout@v6
-#       - uses: actions/setup-node@v7
-#         with:
-#           node-version: ${{ env.NODE_VERSION }}
-#           cache: npm
-#           cache-dependency-path: backend/package-lock.json
-#       - run: npm ci
-#       - name: Type-check and compile
-#         run: npm run build
-#       - name: Use the CI settings
-#         run: cp .env.ci .env.test
-#       - name: Create the database schema
-#         run: npm run migrate:test -- up
-#       - name: Tests (unit, integration, system)
-#         run: npm test
-
-#   frontend:
-#     runs-on: ubuntu-latest
-#     timeout-minutes: 20
-#     defaults:
-#       run:
-#         working-directory: frontend
-#     steps:
-#       - uses: actions/checkout@v6
-#       - uses: actions/setup-node@v7
-#         with:
-#           node-version: ${{ env.NODE_VERSION }}
-#           cache: npm
-#           cache-dependency-path: frontend/package-lock.json
-#       - run: npm ci
-#       - name: Lint (reported, not blocking yet)
-#         run: npm run lint
-#         continue-on-error: true
-#       - name: Tests
-#         run: npm test
-#       - name: Production build
-#         run: npm run build
-
-#   e2e:
-#     needs: [backend, frontend]
-#     runs-on: ubuntu-latest
-#     timeout-minutes: 35
-#     services:
-#       postgres:
-#         image: pgvector/pgvector:pg16
-#         env:
-#           POSTGRES_USER: supportmind
-#           POSTGRES_PASSWORD: supportmind_dev
-#           POSTGRES_DB: supportmind_test
-#         ports: ['5432:5432']
-#         options: >-
-#           --health-cmd "pg_isready -U supportmind -d supportmind_test"
-#           --health-interval 5s --health-timeout 5s --health-retries 20
-#       redis:
-#         image: redis:7-alpine
-#         ports: ['6379:6379']
-#         options: >-
-#           --health-cmd "redis-cli ping"
-#           --health-interval 5s --health-timeout 3s --health-retries 20
-#       kafka:
-#         image: apache/kafka:4.3.1
-#         ports: ['9092:9092']
-#         options: >-
-#           --health-cmd "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"
-#           --health-interval 10s --health-timeout 10s --health-retries 20 --health-start-period 20s
-#     steps:
-#       - uses: actions/checkout@v6
-#       - uses: actions/setup-node@v7
-#         with:
-#           node-version: ${{ env.NODE_VERSION }}
-#           cache: npm
-#           cache-dependency-path: |
-#             backend/package-lock.json
-#             frontend/package-lock.json
-#       - name: Install both projects
-#         run: |
-#           npm ci --prefix backend
-#           npm ci --prefix frontend
-#       - name: Use the CI settings and create the database schema
-#         working-directory: backend
-#         run: |
-#           cp .env.ci .env.test
-#           npm run migrate:test -- up
-#       - name: Install the test browser
-#         working-directory: frontend
-#         run: npx playwright install --with-deps chromium
-#       - name: Browser tests
-#         working-directory: frontend
-#         run: npm run test:e2e
-#       - name: Keep the report when something failed
-#         if: failure()
-#         uses: actions/upload-artifact@v4
-#         with:
-#           name: playwright-report
-#           path: |
-#             frontend/playwright-report
-#             frontend/test-results
-#           retention-days: 7
-
-#   # Builds the real images, runs the whole stack, tests it, and (on main or a version tag) pushes the SAME images
-#   stack:
-#     needs: [backend, frontend]
-#     runs-on: ubuntu-latest
-#     timeout-minutes: 35
-#     permissions:
-#       contents: read
-#       packages: write
-#     steps:
-#       - uses: actions/checkout@v6
-#       - name: Secrets for a throw-away stack
-#         run: |
-#           {
-#             echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
-#             echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)"
-#             echo "AI_ENABLED=false"
-#           } > .env
-#       - name: Build the images
-#         run: docker compose build
-#       - name: Start the stack
-#         run: docker compose up -d
-#       - name: Wait until it answers
-#         run: |
-#           for i in $(seq 1 60); do
-#             curl -sf http://localhost:8080/api/health && exit 0
-#             sleep 5
-#           done
-#           docker compose ps -a
-#           docker compose logs --tail 150
-#           exit 1
-#       - uses: actions/setup-node@v7
-#         with:
-#           node-version: ${{ env.NODE_VERSION }}
-#           cache: npm
-#           cache-dependency-path: backend/package-lock.json
-#       - run: npm ci
-#         working-directory: backend
-#       - name: Smoke test
-#         working-directory: backend
-#         run: npm run smoke
-#       - name: Logs of the stack (only when something failed)
-#         if: failure()
-#         run: |
-#           docker compose ps -a
-#           docker compose logs --tail 200
-
-#       # ---- Release: only for pushes to main or v* tags, never for pull requests ----
-#       - name: Log in to GitHub Container Registry
-#         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-#         uses: docker/login-action@v4
-#         with:
-#           registry: ghcr.io
-#           username: ${{ github.actor }}
-#           password: ${{ secrets.GITHUB_TOKEN }}
-#       - name: Tag and push the tested images
-#         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-#         env:
-#           IMAGE_OWNER: ${{ github.repository_owner }}
-#           VERSION_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-#         run: |
-#           IMAGE_OWNER="${IMAGE_OWNER,,}"
-#           SHA_TAG="sha-${GITHUB_SHA::7}"
-#           push() { # push <local image> <repository>
-#             for tag in latest "$SHA_TAG" $VERSION_TAG; do
-#               docker tag "$1" "ghcr.io/$IMAGE_OWNER/$2:$tag"
-#               docker push "ghcr.io/$IMAGE_OWNER/$2:$tag"
-#             done
-#           }
-#           push supportmind-backend:local supportmind-backend
-#           push supportmind-web:local supportmind-web
-
-
-
 name: CI
 
 on:
@@ -242,6 +19,7 @@ env:
   NODE_VERSION: '22'
 
 jobs:
+  # ---------------- BACKEND ----------------
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -299,6 +77,7 @@ jobs:
       - name: Tests (unit, integration, system)
         run: npm test
 
+  # ---------------- FRONTEND ----------------
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -328,6 +107,7 @@ jobs:
       - name: Production build
         run: npm run build
 
+  # ---------------- E2E TESTS ----------------
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
@@ -399,10 +179,33 @@ jobs:
             frontend/test-results
           retention-days: 7
 
-  # Builds real images, tests the complete stack,
-  # and publishes only after ALL tests pass.
+  # ---------------- KUBERNETES MANIFEST VALIDATION ----------------
+  k8s-manifests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Render the manifests
+        run: kubectl kustomize k8s/overlays/local > rendered.yaml
+
+      - name: Check them against the Kubernetes schemas
+        run: |
+          docker run --rm -v "$PWD":/work \
+            ghcr.io/yannh/kubeconform:latest \
+            -strict -summary \
+            -kubernetes-version 1.31.0 \
+            /work/rendered.yaml
+
+      - name: The deploy-order markers are all there
+        run: |
+          test "$(grep -c 'argocd.argoproj.io/sync-wave' rendered.yaml)" -eq 9
+          grep -q 'argocd.argoproj.io/hook: Sync' rendered.yaml
+
+  # ---------------- BUILD, TEST AND PUBLISH IMAGES ----------------
   stack:
-    needs: [backend, frontend, e2e]
+    needs: [backend, frontend, e2e, k8s-manifests]
     runs-on: ubuntu-latest
     timeout-minutes: 35
 
@@ -467,7 +270,6 @@ jobs:
         env:
           HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
           VERSION_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-
         run: |
           HUB_USER="${HUB_USER,,}"
           SHA_TAG="sha-${GITHUB_SHA::7}"
@@ -491,14 +293,67 @@ jobs:
           push supportmind-backend:local supportmind-backend
           push supportmind-web:local supportmind-web
 
-    # ---- Kubernetes Manifests ----
-    k8s-manifests:
+  # ---------------- GITOPS: UPDATE DEPLOYMENT TAGS ----------------
+  # After images are published, write their tag into Git.
+  # Argo CD detects that commit and deploys the new images.
+
+  gitops:
+    needs: [stack]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    concurrency:
+      group: gitops-tag-bump
+      cancel-in-progress: false
+
     steps:
       - uses: actions/checkout@v6
-      - name: Render the manifests
-        run: kubectl kustomize k8s/overlays/local > rendered.yaml
-      - name: Check them against the Kubernetes schemas
+        with:
+          ref: main
+
+      - name: Point the deployment at the images that were just published
+        env:
+          HUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          docker run --rm -v "$PWD":/work ghcr.io/yannh/kubeconform:latest \
-            -strict -summary -kubernetes-version 1.31.0 /work/rendered.yaml
+          TAG="sha-${GITHUB_SHA::7}"
+
+          cat > k8s/overlays/local/kustomization.yaml <<EOF
+          apiVersion: kustomize.config.k8s.io/v1beta1
+          kind: Kustomization
+          resources:
+            - ../../base
+          images:
+            - name: supportmind-backend
+              newName: docker.io/${HUB_USER}/supportmind-backend
+              newTag: "${TAG}"
+            - name: supportmind-web
+              newName: docker.io/${HUB_USER}/supportmind-web
+              newTag: "${TAG}"
+          EOF
+
+          # Validate generated manifests before committing.
+          kubectl kustomize k8s/overlays/local | grep -q "image: docker.io/${HUB_USER}/supportmind-backend:${TAG}"
+          kubectl kustomize k8s/overlays/local | grep -q "image: docker.io/${HUB_USER}/supportmind-web:${TAG}"
+
+      - name: Commit the new version
+        run: |
+          TAG="sha-${GITHUB_SHA::7}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add k8s/overlays/local/kustomization.yaml
+
+          if git diff --cached --quiet; then
+            echo "Already at ${TAG}"
+            exit 0
+          fi
+
+          git commit -m "chore(deploy): ${TAG} [skip ci]"
+
+          git pull --rebase origin main
+          git push origin HEAD:main

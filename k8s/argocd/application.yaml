@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: supportmind
+  namespace: argocd
+  # No "finalizer" on purpose: deleting this Application must never delete your database
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL_PLACEHOLDER # bootstrap.sh fills in your repository
+    targetRevision: main
+    path: k8s/overlays/local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: supportmind
+  syncPolicy:
+    automated:
+      prune: true # something removed from git is removed from the cluster
+      selfHeal: true # a manual change in the cluster is changed back
+    retry:
+      limit: 5
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 3m
+  ignoreDifferences:
+    # Kubernetes fills in default fields of a stateful set's volume template and they can never be changed,
+    # so they would show as a difference forever.
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /spec/volumeClaimTemplates
