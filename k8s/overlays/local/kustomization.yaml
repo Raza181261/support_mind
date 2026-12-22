@@ -4,8 +4,8 @@ resources:
   - ../../base
 images:
   - name: supportmind-backend
-    newName: supportmind-backend
-    newTag: "local"
+    newName: docker.io/raza181261/supportmind-backend
+    newTag: "sha-c6948f0"
   - name: supportmind-web
-    newName: supportmind-web
-    newTag: "local"
+    newName: docker.io/raza181261/supportmind-web
+    newTag: "sha-c6948f0"
