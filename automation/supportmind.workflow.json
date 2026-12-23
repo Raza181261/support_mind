@@ -29,7 +29,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://hooks.slack.com/services/REPLACE-WITH-YOUR-URL",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
@@ -69,7 +69,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://hooks.slack.com/services/REPLACE-WITH-YOUR-URL",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
@@ -84,19 +84,51 @@
   ],
   "connections": {
     "Ticket escalated": {
-      "main": [[{ "node": "Write ticket message", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Write ticket message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Write ticket message": {
-      "main": [[{ "node": "Send ticket alert", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Send ticket alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Daily summary": {
       "main": [
-        [{ "node": "Write summary message", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Write summary message",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Write summary message": {
-      "main": [[{ "node": "Send daily summary", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Send daily summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

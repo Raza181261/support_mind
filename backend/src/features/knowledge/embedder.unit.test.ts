@@ -3,8 +3,16 @@ import { env } from '../../config/env';
 import { serverEmbedder } from './embedder';
 
 const vector = (value: number) => Array.from({ length: env.embeddingDimensions }, () => value);
+// const reply = (body: unknown, status = 200) =>
+//   ({ ok: status < 400, status, json: async () => body }) as unknown as Response;
+
 const reply = (body: unknown, status = 200) =>
-  ({ ok: status < 400, status, json: async () => body }) as unknown as Response;
+  ({
+    ok: status < 400,
+    status,
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  }) as unknown as Response;
 
 function stubFetch(response: Response | Error) {
   const fetchMock = vi.fn(async () => {

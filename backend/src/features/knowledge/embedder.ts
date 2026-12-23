@@ -90,7 +90,18 @@ export const serverEmbedder: Embedder = async (texts, kind = "document") => {
   } catch {
     throw new EmbeddingError("Could not reach the embedding service.", true);
   }
-  if (!response.ok) throw failureFor(response.status);
+  if (!response.ok) {
+  const errorBody = await response.text();
+
+  console.error("[embedding] OpenRouter request failed:", {
+    status: response.status,
+    body: errorBody,
+    model: env.embeddingModel,
+    inputCount: texts.length,
+  });
+
+  throw failureFor(response.status);
+}
 
   let body: { data?: Array<{ embedding?: number[]; index?: number }> };
   try {

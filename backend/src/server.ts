@@ -1,4 +1,5 @@
 import http from 'http';
+import net from "node:net";
 import app from './app';
 import { pool } from './config/db';
 import { env } from './config/env';
@@ -12,6 +13,12 @@ import { runAutomationWorker } from './features/automation/automation.worker';
 import { startDailySummaryScheduler } from './features/automation/daily.summary';
 import { runIngestionWorker } from './features/knowledge/ingestion.worker';
 import { createSocketServer } from './realtime/socket.server';
+
+net.setDefaultAutoSelectFamily(false);
+console.log(
+  "[network] AutoSelectFamily:",
+  net.getDefaultAutoSelectFamily(),
+);
 
 // Express and Socket.io share one HTTP server (and one port)
 const httpServer = http.createServer(app);

@@ -2,8 +2,10 @@ import { splitIntoChunks } from './chunker';
 import { EmbeddingError, getEmbedder, type Embedder } from './embedder';
 import * as repo from './ingestion.repository';
 import { extractText, kindFromMime, ParseError } from './parsers';
+import { env } from '../../config/env';
 
-const BATCH_SIZE = 32; // texts per embedding request
+// const BATCH_SIZE = 32; // texts per embedding request
+const BATCH_SIZE = env.embeddingBatchSize;
 export const MAX_CHUNKS_PER_SOURCE = 3000;
 
 export type IngestionOptions = {

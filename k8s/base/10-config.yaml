@@ -6,6 +6,7 @@ metadata:
   labels:
     tier: base
 data:
+  N8N_WEBHOOK_BASE_URL: "http://172.22.0.3:5678/webhook"
   NODE_ENV: production
   PORT: "5000"
   REDIS_URL: redis://redis:6379/0
