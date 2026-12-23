@@ -5,7 +5,7 @@ resources:
 images:
   - name: supportmind-backend
     newName: docker.io/raza181261/supportmind-backend
-    newTag: "sha-11af69c"
+    newTag: "sha-ecdde36"
   - name: supportmind-web
     newName: docker.io/raza181261/supportmind-web
-    newTag: "sha-11af69c"
+    newTag: "sha-ecdde36"
