@@ -218,6 +218,7 @@ jobs:
             echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
             echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)"
             echo "AI_ENABLED=false"
+            echo "SLACK_WEBHOOK_URL=https://example.invalid/ci-placeholder"
           } > .env
 
       - name: Build the images
