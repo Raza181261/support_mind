@@ -3,7 +3,6 @@
 > An AI-powered, multi-tenant customer support platform. Visitors chat, an assistant answers from each company's own documents, and a human agent takes over (with a ready-made ticket) whenever the assistant is not sure.
 
 <!-- Replace YOUR_GITHUB_USER/YOUR_REPO with your repository to activate the build badge -->
-[![CI](https://github.com/YOUR_GITHUB_USER/YOUR_REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USER/YOUR_REPO/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-App_Router-000000?logo=next.js&logoColor=white)
@@ -91,6 +90,8 @@ Support teams answer the same questions all day: "What is your refund policy?", 
 
 ## Architecture
 
+## System Architecture
+
 ```mermaid
 flowchart LR
   V["Visitor chat page"] -->|"HTTP and WebSocket"| P["Nginx or Traefik"]
@@ -106,6 +107,7 @@ flowchart LR
   WK -->|"LLM and embeddings"| OR["OpenRouter"]
   WK -->|"alerts and daily summary"| N8["n8n"]
 ```
+
 
 ### Components
 
